@@ -84,7 +84,7 @@ jobs:
           fi
           case "$asset" in
             *.zip)
-              unzip -q -j "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/frost" ;;
+              7z e "$RUNNER_TEMP/$asset" -o"$RUNNER_TEMP/frost" -y > /dev/null ;;
             *)
               tar --extract --gzip --file "$RUNNER_TEMP/$asset" \
                 --directory "$RUNNER_TEMP/frost" --strip-components=1 ;;
@@ -232,7 +232,7 @@ jobs:
           fi
           case "$asset" in
             *.zip)
-              unzip -q -j "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/frost" ;;
+              7z e "$RUNNER_TEMP/$asset" -o"$RUNNER_TEMP/frost" -y > /dev/null ;;
             *)
               tar --extract --gzip --file "$RUNNER_TEMP/$asset" \
                 --directory "$RUNNER_TEMP/frost" --strip-components=1 ;;
@@ -470,7 +470,7 @@ jobs:
           fi
           case "$asset" in
             *.zip)
-              unzip -q -j "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/frost" ;;
+              7z e "$RUNNER_TEMP/$asset" -o"$RUNNER_TEMP/frost" -y > /dev/null ;;
             *)
               tar --extract --gzip --file "$RUNNER_TEMP/$asset" \
                 --directory "$RUNNER_TEMP/frost" --strip-components=1 ;;
