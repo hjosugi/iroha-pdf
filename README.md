@@ -10,7 +10,7 @@
 
 ## 現在のリリース状態
 
-- 最新リリースは`0.12.0`です。デスクトップのAppImage / deb / rpm / dmg / msi / NSIS setupは[GitHub Releases](https://github.com/hjosugi/iroha-pdf/releases/latest)にありますが、Windows署名とmacOS notarizationは未実装です。
+- 最新リリースは`0.12.1`です。デスクトップのAppImage / deb / rpm / dmg / msi / NSIS setupは[GitHub Releases](https://github.com/hjosugi/iroha-pdf/releases/latest)にありますが、Windows署名とmacOS notarizationは未実装です。
 - Android / iPhone / iPadのRelease構成はSimulator / Emulatorで起動・描画確認済みです。署名済みproduction buildを物理端末へ入れた証跡ではありません。
 - App Store / Google Playの掲載文と画像はリポジトリ内で検証済みです。TestFlight、Play closed testing、ストア申告・審査は未実施です。
 - Google DriveはRESTクライアントとモバイルの一覧・ダウンロード画面までです。production OAuth、アップロード、端末間同期、競合解決はリリース未検証です。
@@ -21,14 +21,14 @@
 
 デスクトップ版は [GitHub Releases](https://github.com/hjosugi/iroha-pdf/releases/latest) から取得できます。
 
-- Linux: `Iroha-PDF_0.12.0_amd64.AppImage`、`.deb`、`.rpm`
-- macOS: `Iroha-PDF_0.12.0_universal.dmg`
-- Windows: `Iroha-PDF_0.12.0_x64_en-US.msi`、`Iroha-PDF_0.12.0_x64-setup.exe`
+- Linux: `Iroha-PDF_0.12.1_amd64.AppImage`、`.deb`、`.rpm`
+- macOS: `Iroha-PDF_0.12.1_universal.dmg`
+- Windows: `Iroha-PDF_0.12.1_x64_en-US.msi`、`Iroha-PDF_0.12.1_x64-setup.exe`
 
 Linuxでは [Soar](https://soar.qaidvoid.dev/) から直接入れられます。
 
 ```bash
-soar install https://github.com/hjosugi/iroha-pdf/releases/download/v0.12.0/Iroha-PDF_0.12.0_amd64.AppImage
+soar install https://github.com/hjosugi/iroha-pdf/releases/download/v0.12.1/Iroha-PDF_0.12.1_amd64.AppImage
 ```
 
 最新リリースへ追従させる場合は `~/.config/soar/packages.toml` に次を追加します。
