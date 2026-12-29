@@ -40,17 +40,16 @@ applies the root override to the workspace dependency graph and deduplicates
 Expo's instance. The verification script exercises `xcode` UUID generation and
 checks the resolved version.
 
-`decode-uri-component` 0.2.2 decodes malformed percent-encoded input in cubic
-time (GHSA-vcc3-ghjq-m6fr) and many distinct escape runs in quadratic time
-(GHSA-qr28-fpjm-wq7f). The fixed 0.5.1 is ESM-only, and its one dependent here,
-the `query-string` 7.1.3 that every expo-router 57 release pins, loads it with
-`require`, so the fix cannot be installed. `patches/decode-uri-component+0.2.2.patch`
-backports 0.5.1's single-pass decoder (upstream commits `fa479da` and `fad01d6`)
-into the 0.2.2 CommonJS module, keeping 0.2.2's `+`-to-space conversion. The
-verification script checks the installed file's SHA-256 and decodes a long
-malformed input. Because `npm audit` matches on the version, both advisories
-also carry an expiring entry in `advisory-exceptions.json`; remove the patch and
-the entry once expo-router depends on a `query-string` that accepts 0.5.
+Every expo-router 57 release pins `query-string ^7.1.3`, which brings
+`decode-uri-component` 0.2.2 and its two denial-of-service advisories
+(GHSA-vcc3-ghjq-m6fr, GHSA-qr28-fpjm-wq7f). The root npm override installs
+`query-string` 9.5.1, which uses the fixed 0.5.1. From 8.0 on `query-string` has
+only a default export, so `patches/expo-router+57.0.29.patch` makes the four files
+that load it read `.default`. Do not raise the override to 10: it uses the RegExp
+`v` flag, which Hermes refuses to compile. The verification script checks both
+versions, every place expo-router loads `query-string`, and a malformed input.
+expo-router 58.1 no longer depends on `query-string`; remove the override and the
+patch with that upgrade.
 
 `react-native-pdf` 7.0.4 is patched on Android and iOS to report each current
 page's dimensions, which keeps mixed-size-page annotation coordinates aligned.

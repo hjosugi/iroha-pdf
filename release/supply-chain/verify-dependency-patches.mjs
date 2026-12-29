@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -42,39 +41,72 @@ assert.equal(
   "xcode must resolve the audited uuid 11.1.1 override",
 );
 
-// Resolved the way the app resolves it: expo-router -> query-string -> this.
-const fromQueryString = createRequire(
-  createRequire(require.resolve("expo-router")).resolve("query-string"),
+// expo-router 57 pins query-string 7, whose decoder has open advisories. The root
+// override installs 9.5.1 instead, which exports only `default`, so every place
+// expo-router loads it must be patched to read that.
+const expoRouterEntry = require.resolve("expo-router");
+const fromExpoRouter = createRequire(expoRouterEntry);
+const queryStringEntry = fromExpoRouter.resolve("query-string");
+const queryStringPackage = JSON.parse(
+  await readFile(
+    path.join(path.dirname(queryStringEntry), "package.json"),
+    "utf8",
+  ),
 );
-const decodeUriComponentEntry = fromQueryString.resolve("decode-uri-component");
+assert.equal(
+  queryStringPackage.version,
+  "9.5.1",
+  "expo-router must resolve the audited query-string 9.5.1 override; 10 and later use the RegExp `v` flag, which Hermes cannot compile",
+);
 const decodeUriComponentPackage = JSON.parse(
   await readFile(
-    path.join(path.dirname(decodeUriComponentEntry), "package.json"),
+    path.join(
+      path.dirname(
+        createRequire(queryStringEntry).resolve("decode-uri-component"),
+      ),
+      "package.json",
+    ),
     "utf8",
   ),
 );
 assert.equal(
   decodeUriComponentPackage.version,
-  "0.2.2",
-  "query-string must still resolve decode-uri-component 0.2.2; if it moved, retire the backport and its advisory exception",
+  "0.5.1",
+  "query-string must resolve the fixed decode-uri-component 0.5.1",
 );
-const decodeUriComponentSource = await readFile(decodeUriComponentEntry, "utf8");
+
+const expoRouterBuild = path.dirname(expoRouterEntry);
+const queryStringCallers = [];
+for (const file of await readdir(expoRouterBuild, { recursive: true })) {
+  if (!file.endsWith(".js")) continue;
+  const source = await readFile(path.join(expoRouterBuild, file), "utf8");
+  for (const line of source.split("\n")) {
+    if (!line.includes('require("query-string")')) continue;
+    queryStringCallers.push(file);
+    assert.equal(
+      line,
+      'const queryString = __importStar(require("query-string")).default;',
+      `expo-router/build/${file} must read query-string's default export`,
+    );
+  }
+}
 assert.equal(
-  createHash("sha256").update(decodeUriComponentSource).digest("hex"),
-  "9f59ee3af95e29c09315b4e89bb1ff9da6317a96f09698ffd60b68018e0e1a3d",
-  "decode-uri-component must carry the reviewed backport of the 0.5.1 decoder",
+  queryStringCallers.length,
+  4,
+  "expo-router must load query-string from the four reviewed files; if it no longer does, retire the override and the patch",
 );
-// Checked only after the digest: the unpatched decoder takes hours on this input.
-const decodeUriComponent = fromQueryString("decode-uri-component");
+
+const { default: queryString } = fromExpoRouter("query-string");
+assert.equal(
+  queryString.stringify({ b: "あ", a: ["1", "2"] }, { sort: false }),
+  "b=%E3%81%82&a=1&a=2",
+);
 const malformed = "%80".repeat(4000);
-assert.equal(
-  decodeUriComponent(malformed),
-  malformed,
-  "the backported decoder must leave malformed escapes literal",
+assert.deepEqual(
+  { ...queryString.parse(`a=${malformed}&b=c+d%20%C3%A5`) },
+  { a: malformed, b: "c d å" },
+  "query-string must leave malformed escapes literal and decode the rest",
 );
-assert.equal(decodeUriComponent("a+b%20%C3%A5"), "a b å");
-assert.equal(decodeUriComponent("%84%D7%25%88%90"), "%84%D7%%88%90");
-assert.equal(decodeUriComponent("%FE%FFx%C2"), "\uFFFD\uFFFDx\uFFFD");
 
 const reactNativePdfBridge = await readFile(
   path.join(repositoryRoot, "node_modules/react-native-pdf/index.js"),
