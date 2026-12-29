@@ -84,8 +84,8 @@ assert.equal(
 const decodeUriComponentSource = await readFile(decodeUriComponentEntry, "utf8");
 assert.equal(
   createHash("sha256").update(decodeUriComponentSource).digest("hex"),
-  "2a9a7b4eedc4fe78396e3dc539778385e9f1cad45535ca501fb236458d634102",
-  "decode-uri-component must carry the reviewed backport of the 0.5.0 decoder",
+  "9f59ee3af95e29c09315b4e89bb1ff9da6317a96f09698ffd60b68018e0e1a3d",
+  "decode-uri-component must carry the reviewed backport of the 0.5.1 decoder",
 );
 // Checked only after the digest: the unpatched decoder takes hours on this input.
 const decodeUriComponent = fromQueryString("decode-uri-component");
@@ -97,6 +97,7 @@ assert.equal(
 );
 assert.equal(decodeUriComponent("a+b%20%C3%A5"), "a b å");
 assert.equal(decodeUriComponent("%84%D7%25%88%90"), "%84%D7%%88%90");
+assert.equal(decodeUriComponent("%FE%FFx%C2"), "\uFFFD\uFFFDx\uFFFD");
 
 const reactNativePdfBridge = await readFile(
   path.join(repositoryRoot, "node_modules/react-native-pdf/index.js"),
