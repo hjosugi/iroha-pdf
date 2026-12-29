@@ -40,13 +40,6 @@ applies the root override to the workspace dependency graph and deduplicates
 Expo's instance. The verification script exercises `xcode` UUID generation and
 checks the resolved version.
 
-Tauri's Linux GTK3 dependency chain requires `glib` 0.18.5, but the first
-release identified as fixed for RUSTSEC-2024-0429 is 0.20.0. The project
-therefore uses the published 0.18.5 source with the upstream two-line
-`VariantStrIter` fix backported. Its source, registry checksum, owner, removal
-condition, and 2026-10-31 re-review date are recorded in
-`apps/desktop/src-tauri/vendor/glib-0.18.5-patched/PROVENANCE.md`.
-
 `decode-uri-component` 0.2.2 decodes malformed percent-encoded input in cubic
 time (GHSA-vcc3-ghjq-m6fr) and many distinct escape runs in quadratic time
 (GHSA-qr28-fpjm-wq7f). The fixed 0.5.1 is ESM-only, and its one dependent here,

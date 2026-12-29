@@ -42,29 +42,6 @@ assert.equal(
   "xcode must resolve the audited uuid 11.1.1 override",
 );
 
-const patchedVariantIterator = await readFile(
-  path.join(
-    repositoryRoot,
-    "apps/desktop/src-tauri/vendor/glib-0.18.5-patched/src/variant_iter.rs",
-  ),
-  "utf8",
-);
-assert.equal(
-  createHash("sha256").update(patchedVariantIterator).digest("hex"),
-  "a0f5ee8acb8faa089bcdfbc9a57372609fce7654026ccef7d9a224d05a654ccc",
-  "the vendored glib security patch must match the reviewed source",
-);
-assert.match(
-  patchedVariantIterator,
-  /let mut p: \*mut libc::c_char = std::ptr::null_mut\(\);/,
-  "the vendored glib output pointer must be mutable",
-);
-assert.match(
-  patchedVariantIterator,
-  /g_variant_get_child\([\s\S]*?&mut p,/,
-  "the vendored glib output pointer must be passed mutably",
-);
-
 // Resolved the way the app resolves it: expo-router -> query-string -> this.
 const fromQueryString = createRequire(
   createRequire(require.resolve("expo-router")).resolve("query-string"),

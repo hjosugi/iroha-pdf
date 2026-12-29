@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.12.1 - 2026-12-29
+
+A security and maintenance release. There is no new feature, and no screen
+changed; what moved is the code underneath both apps.
+
+The desktop shell now runs on Tauri 2.13.1. On Linux that takes the GTK
+bindings to a line whose `glib` carries the RUSTSEC-2024-0429 fix, so the
+patched copy of `glib` 0.18.5 this repository had vendored since that advisory
+is gone, and so are the unmaintained `chrono` and `proc-macro-error` crates
+(#280). Four RustSec vulnerabilities, three in `serde_json` and one in `zbus`,
+are cleared by their patched releases (#278).
+
+The mobile app bundles a decoder for percent-encoded links that could be made to
+spend hours on a malformed one. The fixed upstream release cannot be loaded by
+the router that uses it, so its single-pass decoder is backported into the
+version that can (#278). The mobile app is not in the stores yet; this reaches a
+build made from this tag.
+
+The desktop packages are still **unsigned**: macOS Gatekeeper refuses the first
+launch and Windows SmartScreen warns, because signing and notarization are
+unimplemented (#64) and `docs/RELEASE_GATE.md` still has its package, device and
+account rows pending. Check a download against `SHA256SUMS`, which records what
+CI built — it is not a signature.
+
+### Changed
+
+- Desktop: `tauri` 2.12.7 → 2.13.1, `tauri-plugin-dialog` 2.8.4 → 2.9.0 and
+  `tauri-plugin-fs` 2.7.1 → 2.8.0, with their JavaScript halves moved to the
+  same minor versions, and `@tauri-apps/cli` 2.11.5 → 2.12.6 (#280).
+- Mobile: `expo-sqlite` 57.0.4 → 57.0.7 (#280).
+
+### Removed
+
+- The vendored `glib` 0.18.5 and its verification step (#280).
+
+### Security
+
+- Mobile: decoding a malformed percent-encoded link takes linear time
+  (GHSA-vcc3-ghjq-m6fr, GHSA-qr28-fpjm-wq7f). Both advisories stay listed as
+  exceptions until 2027-01-23, because an audit matches on the version number and
+  a backport cannot change it (#278).
+- Desktop: `serde_json` 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650,
+  RUSTSEC-2026-0659) and `zbus` 5.19.1 (RUSTSEC-2026-0724) (#278).
+- npm, mostly build and development tooling: node-forge 1.6.0, tar 8.2.1, vite
+  8.3.7, ws, cross-spawn, terser, minimatch, css-select and css-what move to
+  releases without open advisories (#278).
+
 ## 0.12.0 - 2026-11-26
 
 A small release: one desktop safeguard, and the documentation a first-time user
